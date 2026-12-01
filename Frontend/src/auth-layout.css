@@ -25,6 +25,11 @@
 
 .auth-form { padding: clamp(.5rem, 2vw, 1.5rem); }
 
+.password-field { position: relative; }
+.password-field input { padding-right: 4.5rem; width: 100%; }
+.password-field button { background: none; border: 0; color: var(--aqua); font-size: .75rem; font-weight: 800; padding: .35rem; position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); }
+.password-field button:hover { color: var(--lime); }
+
 @media (max-width: 900px) {
   .auth-layout { grid-template-columns: 1fr; padding: .75rem; }
   .auth-intro { min-height: 35vh; }

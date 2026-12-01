@@ -98,6 +98,7 @@ function AuthScreen({ onAuthenticated }) {
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordVisible, setPasswordVisible] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const isLogin = mode === 'login'
@@ -118,7 +119,7 @@ function AuthScreen({ onAuthenticated }) {
 
   return <main className="auth-layout">
     <section className="auth-intro"><a className="brand" href="#top"><span>H</span> HireTrack</a><div><p><span className="live-dot" aria-hidden="true"></span> A calmer way to job hunt</p><h1>Every next step,<br />in one place.</h1><p className="intro-copy">Track applications, protect your momentum, and know exactly where to follow up.</p></div><div className="intro-mark" aria-hidden="true"><i></i><i></i><i></i></div></section>
-    <section className="auth-panel"><form className="auth-form" onSubmit={submit}><p className="form-kicker">{isLogin ? 'Welcome back' : 'Start tracking'}</p><h2>{isLogin ? 'Pick up where you left off.' : 'Your next role starts here.'}</h2><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label><label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength="8" autoComplete={isLogin ? 'current-password' : 'new-password'} /></label>{error ? <p className="form-error">{error}</p> : null}<button className="primary-button wide" disabled={saving}>{saving ? 'Working…' : isLogin ? 'Log in' : 'Create account'}</button><p className="switch-copy">{isLogin ? 'New to HireTrack?' : 'Already have an account?'} <button type="button" onClick={() => { setMode(isLogin ? 'signup' : 'login'); setError('') }}>{isLogin ? 'Create one' : 'Log in'}</button></p></form></section>
+    <section className="auth-panel"><form className="auth-form" onSubmit={submit}><p className="form-kicker">{isLogin ? 'Welcome back' : 'Start tracking'}</p><h2>{isLogin ? 'Pick up where you left off.' : 'Your next role starts here.'}</h2><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label><label>Password<span className="password-field"><input type={passwordVisible ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength="8" autoComplete={isLogin ? 'current-password' : 'new-password'} /><button type="button" onClick={() => setPasswordVisible((visible) => !visible)} aria-label={passwordVisible ? 'Hide password' : 'Show password'}>{passwordVisible ? 'Hide' : 'Show'}</button></span></label>{error ? <p className="form-error">{error}</p> : null}<button className="primary-button wide" disabled={saving}>{saving ? 'Working…' : isLogin ? 'Log in' : 'Create account'}</button><p className="switch-copy">{isLogin ? 'New to HireTrack?' : 'Already have an account?'} <button type="button" onClick={() => { setMode(isLogin ? 'signup' : 'login'); setError('') }}>{isLogin ? 'Create one' : 'Log in'}</button></p></form></section>
   </main>
 }
 
