@@ -73,8 +73,8 @@ export default function App() {
     </aside>
     <section className="workspace" id="top">
       <header className="workspace-header">
-        <div><p className="date-line">Application journal <span>·</span> {activeCount} in motion</p><h1>Make your next<br /><em>move</em> clear.</h1></div>
-        <button className="primary-button" onClick={() => setShowForm(true)}>Add application</button>
+        <div><p className="date-line"><span className="live-dot" aria-hidden="true"></span> Pipeline overview <span>·</span> {activeCount} active</p><h1>Your search,<br /><em>in focus.</em></h1></div>
+        <button className="primary-button" onClick={() => setShowForm(true)}>+ Add application</button>
       </header>
       {notice ? <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div> : null}
       {showForm ? <ApplicationForm onCancel={() => setShowForm(false)} onSave={addApplication} /> : null}
@@ -108,7 +108,7 @@ function AuthScreen({ onAuthenticated }) {
   }
 
   return <main className="auth-layout">
-    <section className="auth-intro"><a className="brand" href="#top"><span>H</span> HireTrack</a><div><p>Job hunting has enough uncertainty.</p><h1>Keep every opportunity in view.</h1><p className="intro-copy">A simple home for the applications you send, the conversations you start, and the offers you earn.</p></div><div className="intro-mark" aria-hidden="true"><i></i><i></i><i></i></div></section>
+    <section className="auth-intro"><a className="brand" href="#top"><span>H</span> HireTrack</a><div><p><span className="live-dot" aria-hidden="true"></span> A calmer way to job hunt</p><h1>Every next step,<br />in one place.</h1><p className="intro-copy">Track applications, protect your momentum, and know exactly where to follow up.</p></div><div className="intro-mark" aria-hidden="true"><i></i><i></i><i></i></div></section>
     <section className="auth-panel"><form className="auth-form" onSubmit={submit}><p className="form-kicker">{isLogin ? 'Welcome back' : 'Start tracking'}</p><h2>{isLogin ? 'Pick up where you left off.' : 'Your next role starts here.'}</h2><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label><label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength="8" autoComplete={isLogin ? 'current-password' : 'new-password'} /></label>{error ? <p className="form-error">{error}</p> : null}<button className="primary-button wide" disabled={saving}>{saving ? 'Working…' : isLogin ? 'Log in' : 'Create account'}</button><p className="switch-copy">{isLogin ? 'New to HireTrack?' : 'Already have an account?'} <button type="button" onClick={() => { setMode(isLogin ? 'signup' : 'login'); setError('') }}>{isLogin ? 'Create one' : 'Log in'}</button></p></form></section>
   </main>
 }
