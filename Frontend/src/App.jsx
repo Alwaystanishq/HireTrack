@@ -19,6 +19,7 @@ export default function App() {
   const [loading, setLoading] = useState(Boolean(session.token))
   const [notice, setNotice] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [editingApplication, setEditingApplication] = useState(null)
   const [draggedId, setDraggedId] = useState('')
 
   useEffect(() => {
@@ -57,6 +58,13 @@ export default function App() {
     setNotice('Application added to your board.')
   }
 
+  async function updateApplication(id, values) {
+    const application = await request(`/applications/${id}`, { method: 'PUT', body: JSON.stringify(values) }, session.token)
+    setApplications((current) => current.map((item) => item.id === id ? { ...item, ...application } : item))
+    setEditingApplication(null)
+    setNotice('Application updated.')
+  }
+
   async function moveApplication(id, status) {
     await request(`/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, session.token)
     setApplications((current) => current.map((item) => item.id === id ? { ...item, status } : item))
@@ -78,9 +86,9 @@ export default function App() {
         <button className="primary-button" onClick={() => setShowForm(true)}>+ Add application</button>
       </header>
       {notice ? <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div> : null}
-      {showForm ? <ApplicationForm onCancel={() => setShowForm(false)} onSave={addApplication} /> : null}
+      {showForm ? <ApplicationForm key={editingApplication?.id || 'new'} application={editingApplication} onCancel={() => { setShowForm(false); setEditingApplication(null) }} onSave={editingApplication ? (values) => updateApplication(editingApplication.id, values) : addApplication} /> : null}
       <section className="board" aria-label="Job applications by status">
-        {stages.map((stage) => <Stage key={stage.id} stage={stage} items={applications.filter((item) => item.status === stage.id)} onMove={moveApplication} loading={loading} draggedId={draggedId} onDragStart={setDraggedId} onDragEnd={() => setDraggedId('')} />)}
+        {stages.map((stage) => <Stage key={stage.id} stage={stage} items={applications.filter((item) => item.status === stage.id)} onMove={moveApplication} onEdit={(application) => { setEditingApplication(application); setShowForm(true) }} loading={loading} draggedId={draggedId} onDragStart={setDraggedId} onDragEnd={() => setDraggedId('')} />)}
       </section>
     </section>
   </main>
@@ -114,17 +122,18 @@ function AuthScreen({ onAuthenticated }) {
   </main>
 }
 
-function ApplicationForm({ onCancel, onSave }) {
-  const [company, setCompany] = useState('')
-  const [position, setPosition] = useState('')
-  const [status, setStatus] = useState('applied')
+function ApplicationForm({ application, onCancel, onSave }) {
+  const [company, setCompany] = useState(application?.company || '')
+  const [position, setPosition] = useState(application?.position || '')
+  const [status, setStatus] = useState(application?.status || 'applied')
+  const [applicationDate, setApplicationDate] = useState(application?.applicationDate || '')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  async function submit(event) { event.preventDefault(); setSaving(true); setError(''); try { await onSave({ company, position, status }) } catch (requestError) { setError(requestError.message); setSaving(false) } }
-  return <form className="application-form" onSubmit={submit}><div><p className="form-kicker">New application</p><h2>Add a role before it slips away.</h2></div><label>Company<input value={company} onChange={(event) => setCompany(event.target.value)} required placeholder="Example: Linear" /></label><label>Role<input value={position} onChange={(event) => setPosition(event.target.value)} required placeholder="Example: Product designer" /></label><label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}>{stages.slice(0, 3).map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}</select></label>{error ? <p className="form-error">{error}</p> : null}<div className="form-actions"><button type="button" className="text-button" onClick={onCancel}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save application'}</button></div></form>
+  async function submit(event) { event.preventDefault(); setSaving(true); setError(''); try { await onSave({ company, position, status, applicationDate }) } catch (requestError) { setError(requestError.message); setSaving(false) } }
+  return <form className="application-form" onSubmit={submit}><div><p className="form-kicker">{application ? 'Edit application' : 'New application'}</p><h2>{application ? 'Keep the details current.' : 'Add a role before it slips away.'}</h2></div><label>Company<input value={company} onChange={(event) => setCompany(event.target.value)} required placeholder="Example: Linear" /></label><label>Role<input value={position} onChange={(event) => setPosition(event.target.value)} required placeholder="Example: Product designer" /></label><label>Date applied<input type="date" value={applicationDate} onChange={(event) => setApplicationDate(event.target.value)} required /></label><label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}>{stages.slice(0, 3).map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}</select></label>{error ? <p className="form-error">{error}</p> : null}<div className="form-actions"><button type="button" className="text-button" onClick={onCancel}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : application ? 'Save changes' : 'Save application'}</button></div></form>
 }
 
-function Stage({ stage, items, onMove, loading, draggedId, onDragStart, onDragEnd }) {
+function Stage({ stage, items, onMove, onEdit, loading, draggedId, onDragStart, onDragEnd }) {
   async function drop(event) {
     event.preventDefault()
     const id = event.dataTransfer.getData('text/plain') || draggedId
@@ -132,12 +141,12 @@ function Stage({ stage, items, onMove, loading, draggedId, onDragStart, onDragEn
     if (id && !items.some((item) => item.id === id)) await onMove(id, stage.id)
   }
 
-  return <section className={`stage stage-${stage.id}`}><header><span className="stage-number">{stage.number}</span><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className={`stage-items${draggedId ? ' is-drop-target' : ''}`} onDragOver={(event) => event.preventDefault()} onDrop={drop}>{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} onDragStart={onDragStart} onDragEnd={onDragEnd} />)}{!loading && items.length === 0 ? <p className="empty-stage">Your next opportunity<br />will appear here.</p> : null}</div></section>
+  return <section className={`stage stage-${stage.id}`}><header><span className="stage-number">{stage.number}</span><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className={`stage-items${draggedId ? ' is-drop-target' : ''}`} onDragOver={(event) => event.preventDefault()} onDrop={drop}>{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} onEdit={onEdit} onDragStart={onDragStart} onDragEnd={onDragEnd} />)}{!loading && items.length === 0 ? <p className="empty-stage">Your next opportunity<br />will appear here.</p> : null}</div></section>
 }
 
-function ApplicationCard({ item, onMove, onDragStart, onDragEnd }) {
+function ApplicationCard({ item, onMove, onEdit, onDragStart, onDragEnd }) {
   const [saving, setSaving] = useState(false)
   async function changeStatus(event) { setSaving(true); try { await onMove(item.id, event.target.value) } finally { setSaving(false) } }
   function startDrag(event) { event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; onDragStart(item.id) }
-  return <article className="application-card" draggable={!saving} onDragStart={startDrag} onDragEnd={onDragEnd}><div className="card-topline"><p className="company-name">{item.company}</p><span aria-hidden="true">↗</span></div><h3>{item.position}</h3><label className="move-label">Stage<select value={item.status} onChange={changeStatus} disabled={saving} aria-label={`Move ${item.position} at ${item.company} to another stage`}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
+  return <article className="application-card" draggable={!saving} onDragStart={startDrag} onDragEnd={onDragEnd}><div className="card-topline"><p className="company-name">{item.company}</p><button type="button" className="edit-button" onClick={() => onEdit(item)}>Edit</button></div><h3>{item.position}</h3><p className="application-date">Applied {item.applicationDate || 'date not set'}</p><label className="move-label">Stage<select value={item.status} onChange={changeStatus} disabled={saving} aria-label={`Move ${item.position} at ${item.company} to another stage`}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
 }

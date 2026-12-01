@@ -4,6 +4,7 @@ import App from './App'
 import './styles.css'
 import './auth-layout.css'
 import './drag-drop.css'
+import './application-editor.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

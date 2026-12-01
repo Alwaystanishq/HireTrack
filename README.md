@@ -36,4 +36,5 @@ Open the local URL shown by Vite, normally `http://localhost:5173`. During devel
 - `POST /auth/login`
 - `POST /applications`
 - `GET /applications`
+- `PUT /applications/:id`
 - `PATCH /applications/:id/status`

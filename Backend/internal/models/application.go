@@ -8,13 +8,14 @@ import (
 )
 
 type Application struct {
-	ID        bson.ObjectID `bson:"_id,omitempty" json:"id"`
-	UserID    bson.ObjectID `bson:"user_id" json:"-"`
-	Company   string        `bson:"company" json:"company"`
-	Position  string        `bson:"position" json:"position"`
-	Status    string        `bson:"status" json:"status"`
-	CreatedAt time.Time     `bson:"created_at" json:"createdAt"`
-	UpdatedAt time.Time     `bson:"updated_at" json:"updatedAt"`
+	ID              bson.ObjectID `bson:"_id,omitempty" json:"id"`
+	UserID          bson.ObjectID `bson:"user_id" json:"-"`
+	Company         string        `bson:"company" json:"company"`
+	Position        string        `bson:"position" json:"position"`
+	Status          string        `bson:"status" json:"status"`
+	ApplicationDate string        `bson:"application_date" json:"applicationDate"`
+	CreatedAt       time.Time     `bson:"created_at" json:"createdAt"`
+	UpdatedAt       time.Time     `bson:"updated_at" json:"updatedAt"`
 }
 
 var statuses = map[string]bool{

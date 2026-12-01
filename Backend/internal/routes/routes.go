@@ -18,5 +18,6 @@ func Register(router *gin.Engine, db *mongo.Database, jwtSecret string) {
 	applications := router.Group("/applications", middleware.Auth(jwtSecret))
 	applications.POST("", applicationHandler.Create)
 	applications.GET("", applicationHandler.List)
+	applications.PUT("/:id", applicationHandler.Update)
 	applications.PATCH("/:id/status", applicationHandler.UpdateStatus)
 }
