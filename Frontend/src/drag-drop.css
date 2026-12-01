@@ -1,0 +1,15 @@
+.application-card[draggable='true'] { cursor: grab; }
+.application-card[draggable='true']:active { cursor: grabbing; }
+.stage-items.is-drop-target { min-height: 2.5rem; }
+.stage-items.is-drop-target:empty::after {
+  border: 1px dashed var(--aqua);
+  border-radius: .45rem;
+  color: var(--aqua);
+  content: 'Drop application here';
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .04em;
+  padding: .85rem;
+  text-transform: uppercase;
+}

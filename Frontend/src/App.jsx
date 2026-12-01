@@ -19,6 +19,7 @@ export default function App() {
   const [loading, setLoading] = useState(Boolean(session.token))
   const [notice, setNotice] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [draggedId, setDraggedId] = useState('')
 
   useEffect(() => {
     if (session.token) loadApplications()
@@ -79,7 +80,7 @@ export default function App() {
       {notice ? <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div> : null}
       {showForm ? <ApplicationForm onCancel={() => setShowForm(false)} onSave={addApplication} /> : null}
       <section className="board" aria-label="Job applications by status">
-        {stages.map((stage) => <Stage key={stage.id} stage={stage} items={applications.filter((item) => item.status === stage.id)} onMove={moveApplication} loading={loading} />)}
+        {stages.map((stage) => <Stage key={stage.id} stage={stage} items={applications.filter((item) => item.status === stage.id)} onMove={moveApplication} loading={loading} draggedId={draggedId} onDragStart={setDraggedId} onDragEnd={() => setDraggedId('')} />)}
       </section>
     </section>
   </main>
@@ -123,12 +124,20 @@ function ApplicationForm({ onCancel, onSave }) {
   return <form className="application-form" onSubmit={submit}><div><p className="form-kicker">New application</p><h2>Add a role before it slips away.</h2></div><label>Company<input value={company} onChange={(event) => setCompany(event.target.value)} required placeholder="Example: Linear" /></label><label>Role<input value={position} onChange={(event) => setPosition(event.target.value)} required placeholder="Example: Product designer" /></label><label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}>{stages.slice(0, 3).map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}</select></label>{error ? <p className="form-error">{error}</p> : null}<div className="form-actions"><button type="button" className="text-button" onClick={onCancel}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save application'}</button></div></form>
 }
 
-function Stage({ stage, items, onMove, loading }) {
-  return <section className={`stage stage-${stage.id}`}><header><span className="stage-number">{stage.number}</span><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className="stage-items">{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} />)}{!loading && items.length === 0 ? <p className="empty-stage">Your next opportunity<br />will appear here.</p> : null}</div></section>
+function Stage({ stage, items, onMove, loading, draggedId, onDragStart, onDragEnd }) {
+  async function drop(event) {
+    event.preventDefault()
+    const id = event.dataTransfer.getData('text/plain') || draggedId
+    onDragEnd()
+    if (id && !items.some((item) => item.id === id)) await onMove(id, stage.id)
+  }
+
+  return <section className={`stage stage-${stage.id}`}><header><span className="stage-number">{stage.number}</span><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className={`stage-items${draggedId ? ' is-drop-target' : ''}`} onDragOver={(event) => event.preventDefault()} onDrop={drop}>{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} onDragStart={onDragStart} onDragEnd={onDragEnd} />)}{!loading && items.length === 0 ? <p className="empty-stage">Your next opportunity<br />will appear here.</p> : null}</div></section>
 }
 
-function ApplicationCard({ item, onMove }) {
+function ApplicationCard({ item, onMove, onDragStart, onDragEnd }) {
   const [saving, setSaving] = useState(false)
   async function changeStatus(event) { setSaving(true); try { await onMove(item.id, event.target.value) } finally { setSaving(false) } }
-  return <article className="application-card"><div className="card-topline"><p className="company-name">{item.company}</p><span aria-hidden="true">↗</span></div><h3>{item.position}</h3><label className="move-label">Stage<select value={item.status} onChange={changeStatus} disabled={saving} aria-label={`Move ${item.position} at ${item.company} to another stage`}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
+  function startDrag(event) { event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; onDragStart(item.id) }
+  return <article className="application-card" draggable={!saving} onDragStart={startDrag} onDragEnd={onDragEnd}><div className="card-topline"><p className="company-name">{item.company}</p><span aria-hidden="true">↗</span></div><h3>{item.position}</h3><label className="move-label">Stage<select value={item.status} onChange={changeStatus} disabled={saving} aria-label={`Move ${item.position} at ${item.company} to another stage`}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
 }
