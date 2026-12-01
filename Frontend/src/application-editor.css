@@ -1,5 +1,8 @@
 .application-form { grid-template-columns: 1.25fr 1fr 1fr 1fr .8fr auto; }
 .application-date { color: var(--muted); font-family: 'DM Mono', monospace; font-size: .63rem; margin: -.7rem 0 1rem; }
+.application-form input[type="date"] { color-scheme: dark; font-family: 'DM Mono', monospace; font-size: .75rem; letter-spacing: .02em; }
+.application-form input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; filter: invert(92%) sepia(17%) saturate(1021%) hue-rotate(31deg) brightness(105%) contrast(104%); opacity: .85; }
+.application-form input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .edit-button { background: none; border: 0; color: var(--aqua); font-family: 'DM Mono', monospace; font-size: .66rem; letter-spacing: .03em; padding: 0; text-transform: uppercase; }
 .edit-button:hover { color: var(--lime); text-decoration: underline; }
 @media (max-width: 900px) { .application-form { grid-template-columns: 1fr 1fr; } }
