@@ -1,0 +1,16 @@
+# Environment secrets
+.env
+**/.env
+
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+
+# Go
+Backend/server
+Backend/*.exe
+Backend/*.test
+
+# Editor and OS files
+.DS_Store
+.vscode/
