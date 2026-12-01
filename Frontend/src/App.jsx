@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { request } from './api'
 
 const stages = [
-  { id: 'applied', label: 'Applied', hint: 'Sent and waiting' },
-  { id: 'interview', label: 'Interview', hint: 'In conversation' },
-  { id: 'offer', label: 'Offer', hint: 'Decision time' },
-  { id: 'rejected', label: 'Closed', hint: 'Not moving forward' },
+  { id: 'applied', label: 'Applied', hint: 'Sent and waiting', number: '01' },
+  { id: 'interview', label: 'Interview', hint: 'In conversation', number: '02' },
+  { id: 'offer', label: 'Offer', hint: 'Decision time', number: '03' },
+  { id: 'rejected', label: 'Closed', hint: 'Not moving forward', number: '04' },
 ]
 
 const getSession = () => ({
@@ -66,14 +66,14 @@ export default function App() {
   const activeCount = applications.filter((item) => item.status !== 'rejected' && item.status !== 'withdrawn').length
   return <main className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#top"><span>H</span> HireTrack</a>
-      <div className="identity"><p>Keeping momentum</p><strong>{session.email}</strong></div>
-      <div className="side-stat"><span>{activeCount}</span><p>active applications</p></div>
+      <a className="brand" href="#top"><span>H</span><span className="brand-word">HireTrack</span></a>
+      <div className="identity"><p>Your workspace</p><strong>{session.email}</strong></div>
+      <div className="side-stat"><span>{String(activeCount).padStart(2, '0')}</span><p>active applications<br />in motion</p></div>
       <button className="text-button signout" onClick={signOut}>Sign out</button>
     </aside>
     <section className="workspace" id="top">
       <header className="workspace-header">
-        <div><p className="date-line">Your job search</p><h1>Make the next move clear.</h1></div>
+        <div><p className="date-line">Application journal <span>·</span> {activeCount} in motion</p><h1>Make your next<br /><em>move</em> clear.</h1></div>
         <button className="primary-button" onClick={() => setShowForm(true)}>Add application</button>
       </header>
       {notice ? <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div> : null}
@@ -124,11 +124,11 @@ function ApplicationForm({ onCancel, onSave }) {
 }
 
 function Stage({ stage, items, onMove, loading }) {
-  return <section className={`stage stage-${stage.id}`}><header><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className="stage-items">{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} />)}{!loading && items.length === 0 ? <p className="empty-stage">Nothing here yet.</p> : null}</div></section>
+  return <section className={`stage stage-${stage.id}`}><header><span className="stage-number">{stage.number}</span><div><h2>{stage.label}<span>{items.length}</span></h2><p>{stage.hint}</p></div></header><div className="stage-items">{items.map((item) => <ApplicationCard key={item.id} item={item} onMove={onMove} />)}{!loading && items.length === 0 ? <p className="empty-stage">Your next opportunity<br />will appear here.</p> : null}</div></section>
 }
 
 function ApplicationCard({ item, onMove }) {
   const [saving, setSaving] = useState(false)
   async function changeStatus(event) { setSaving(true); try { await onMove(item.id, event.target.value) } finally { setSaving(false) } }
-  return <article className="application-card"><p className="company-name">{item.company}</p><h3>{item.position}</h3><label className="move-label">Move to<select value={item.status} onChange={changeStatus} disabled={saving}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
+  return <article className="application-card"><div className="card-topline"><p className="company-name">{item.company}</p><span aria-hidden="true">↗</span></div><h3>{item.position}</h3><label className="move-label">Stage<select value={item.status} onChange={changeStatus} disabled={saving} aria-label={`Move ${item.position} at ${item.company} to another stage`}>{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}<option value="withdrawn">Withdrawn</option></select></label></article>
 }
