@@ -1,0 +1,32 @@
+.auth-layout {
+  align-items: stretch;
+  background: radial-gradient(circle at 8% 10%, #173b3f 0, transparent 28rem), var(--canvas);
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  min-height: 100vh;
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
+.auth-intro,
+.auth-panel {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.auth-intro { min-height: calc(100vh - clamp(2rem, 4vw, 4rem)); }
+
+.auth-panel {
+  align-self: center;
+  background: #0c2022;
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 22px 48px rgba(0, 0, 0, .22);
+  min-height: min(680px, calc(100vh - clamp(2rem, 4vw, 4rem)));
+}
+
+.auth-form { padding: clamp(.5rem, 2vw, 1.5rem); }
+
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; padding: .75rem; }
+  .auth-intro { min-height: 35vh; }
+  .auth-panel { min-height: auto; }
+}
