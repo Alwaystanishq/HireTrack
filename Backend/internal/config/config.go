@@ -4,7 +4,8 @@ import (
 	"errors"
 	"log"
 	"os"
-	"strings"
+
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
@@ -14,7 +15,7 @@ type Config struct {
 }
 
 func Load() Config {
-	if err := loadEnvFile(".env"); err != nil {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		log.Fatal(err)
 	}
 	cfg := Config{
@@ -29,31 +30,4 @@ func Load() Config {
 		cfg.Port = "8080"
 	}
 	return cfg
-}
-
-func loadEnvFile(path string) error {
-	contents, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	for _, line := range strings.Split(string(contents), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		key, value, found := strings.Cut(line, "=")
-		if !found || strings.TrimSpace(key) == "" {
-			return errors.New("invalid .env entry")
-		}
-		key = strings.TrimSpace(key)
-		if _, exists := os.LookupEnv(key); !exists {
-			if err := os.Setenv(key, strings.Trim(strings.TrimSpace(value), "\"'")); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
